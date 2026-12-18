@@ -1,7 +1,7 @@
 # Initial Flatpak manifest for the digiOS Wine fork.
 # Modelled on Flathub's org.winehq.Wine (runtime 26.08, mingw-w64 SDK
-# extension, WoW64 build), trimmed to a minimal first build: no samba/krb5,
-# no winetricks, no bundled gecko/mono yet.
+# extension, WoW64 build), trimmed to a minimal build: no samba/krb5 or
+# winetricks. wine-gecko and wine-mono are bundled so prefixes never prompt.
 id: id.digios.Wine
 sdk: org.freedesktop.Sdk
 runtime: org.freedesktop.Platform
@@ -54,6 +54,32 @@ modules:
         skip:
           - .git
           - build64
-          - digios/flatpak/build-dir
-          - digios/flatpak/.flatpak-builder
-          - digios/flatpak/repo
+          - digios
+
+  # Bundled addons, at the versions this Wine expects
+  # (dlls/appwiz.cpl/addons.c: GECKO_VERSION, MONO_VERSION).
+  - name: wine-gecko
+    buildsystem: simple
+    build-commands:
+      - mkdir -p ${FLATPAK_DEST}/share/wine/gecko/
+      - cp -a wine-gecko-* ${FLATPAK_DEST}/share/wine/gecko/
+    sources:
+      - type: archive
+        url: https://dl.winehq.org/wine/wine-gecko/2.47.4/wine-gecko-2.47.4-x86.tar.xz
+        strip-components: 0
+        sha256: 2cfc8d5c948602e21eff8a78613e1826f2d033df9672cace87fed56e8310afb6
+      - type: archive
+        url: https://dl.winehq.org/wine/wine-gecko/2.47.4/wine-gecko-2.47.4-x86_64.tar.xz
+        strip-components: 0
+        sha256: fd88fc7e537d058d7a8abf0c1ebc90c574892a466de86706a26d254710a82814
+
+  - name: wine-mono
+    buildsystem: simple
+    build-commands:
+      - mkdir -p ${FLATPAK_DEST}/share/wine/mono/
+      - cp -a wine-mono-* ${FLATPAK_DEST}/share/wine/mono/
+    sources:
+      - type: archive
+        url: https://dl.winehq.org/wine/wine-mono/11.3.0/wine-mono-11.3.0-x86.tar.xz
+        strip-components: 0
+        sha256: 54a1b0111c3fe4b785eae688af94d27e64995707ad648b6fee8000381b80d298
