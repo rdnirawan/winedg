@@ -1,0 +1,59 @@
+# Initial Flatpak manifest for the digiOS Wine fork.
+# Modelled on Flathub's org.winehq.Wine (runtime 26.08, mingw-w64 SDK
+# extension, WoW64 build), trimmed to a minimal first build: no samba/krb5,
+# no winetricks, no bundled gecko/mono yet.
+id: id.digios.Wine
+sdk: org.freedesktop.Sdk
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+command: wine
+
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --device=all
+  - --socket=pulseaudio
+  - --share=network
+  - --allow=multiarch
+  - --allow=devel
+  - --filesystem=xdg-desktop
+  - --filesystem=xdg-documents
+  - --filesystem=xdg-download
+  - --env=WINEPREFIX=/var/data/wine
+
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.mingw-w64
+
+build-options:
+  append-path: /usr/lib/sdk/mingw-w64/bin
+
+separate-locales: false
+cleanup:
+  - '*.a'
+  - '*.la'
+  - /share/man
+  - /include
+  - /lib/pkgconfig
+
+modules:
+  - name: wine
+    config-opts:
+      - --libdir=/app/lib
+      - --enable-archs=i386,x86_64
+      - --disable-winemenubuilder
+      - --disable-tests
+    make-install-args:
+      - LDCONFIG=/bin/true
+      - UPDATE_DESKTOP_DATABASE=/bin/true
+      - INSTALL_PROGRAM_FLAGS=-s
+    sources:
+      # Build the local checkout (the digios branch) instead of a release tarball.
+      - type: dir
+        path: ../..
+        skip:
+          - .git
+          - build64
+          - digios/flatpak/build-dir
+          - digios/flatpak/.flatpak-builder
+          - digios/flatpak/repo
