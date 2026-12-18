@@ -19,7 +19,7 @@ for T in "$@"; do
     cp "$INI" "$INI.bak-digios"
     python3 - "$INI" <<'PY'
 import re, sys
-p = sys.argv[1]; s = open(p, encoding="utf-16").read()
+p = sys.argv[1]; s = open(p, encoding="utf-16", newline="").read()  # newline="": jaga CRLF
 s = re.sub(r"MaxBars=\d+", "MaxBars=5000", s)
 s = s.replace("NewsEnable=1", "NewsEnable=0")
 open(p, "w", encoding="utf-16", newline="").write(s)

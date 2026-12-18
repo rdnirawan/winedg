@@ -48,3 +48,15 @@ news, Market, asisten AI) yang memakan sekitar 1 GB RAM dan CPU terus-menerus. D
 
 ntsync: Wine digiOS sudah di-build dengan dukungan ntsync, tapi kernel VPS 6.8 (LXC)
 belum punya `/dev/ntsync` (butuh kernel host 6.14+), jadi belum aktif.
+
+### Panel Market / News / Signals
+
+Dengan tweak hemat, panel web MT5 tidak tampil. Untuk membukanya sesekali, jalankan
+dengan `run-mt5.sh --full ...`, atau pakai env
+`WINEDLLOVERRIDES=msedgewebview2.exe=n,b` (env mengalahkan registry), misalnya lewat
+shortcut desktop "<terminal> (Market)". Tutup lagi dan buka versi biasa kalau sudah
+selesai, supaya RAM (~1 GB) kembali lega.
+
+Jangan menjalankan `wine` versi lain (misalnya Wine 11 sistem) ke prefix yang sudah
+di-upgrade ke Wine digiOS 12: Wine lama akan mencoba meng-upgrade prefix, gagal, dan
+memunculkan jendela rundll32/winedbg.
