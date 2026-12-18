@@ -24,3 +24,27 @@ di-`apt-get purge` (salin dulu sebelum menghapus folder). Langkah lengkapnya
 dicetak di akhir script.
 
 Di PC lokal tetap pakai Flatpak: lihat `../flatpak/README.md`.
+
+## Optimasi MT5 (tahap 1, runtime)
+
+Hasil benchmark di VPS (Xeon E-2236, 2.9 GB RAM, 1 run, Algo Trading mati,
+CPU/RAM = proses Wine + MT5 selama 120 detik setelah login):
+
+| | Wine 11.0 sistem | digiOS polos | digiOS + tweak |
+|---|---|---|---|
+| CPU rata-rata | 72.7% | 67.8% | 18.7% |
+| RAM (RSS) maks | 2264 MB | 2241 MB | 228 MB |
+
+Login (authorized) sekitar 4 detik dan sinkron kurang dari 1 detik setelahnya di semua varian.
+
+Penyebab utama: MT5 build baru menjalankan Microsoft EdgeWebView2 (panel web:
+news, Market, asisten AI) yang memakan sekitar 1 GB RAM dan CPU terus-menerus. Dengan
+`msedgewebview2.exe=d` panel-panel web itu tidak tampil (journal mencatat
+"WebView2 controller creation failed"), tapi chart, trading, EA dan indikator tetap normal.
+
+- `run-mt5.sh <prefix> "<folder terminal>"`: jalankan MT5 dengan override di atas.
+- `tune-prefix.sh <prefix> "<folder terminal>"...`: simpan override ke registry prefix,
+  set `MaxBars=5000` dan `NewsEnable=0` di `Config/common.ini` (backup otomatis).
+
+ntsync: Wine digiOS sudah di-build dengan dukungan ntsync, tapi kernel VPS 6.8 (LXC)
+belum punya `/dev/ntsync` (butuh kernel host 6.14+), jadi belum aktif.
